@@ -1,0 +1,9 @@
+Scenario,Base mean (min),Safety buffer (min),Trigger point (min),Extra agents needed
+Normal (Sunny + Low traffic),21.6,9.4,31.0,YES -- Deploy now
+"High traffic (Jam, any weather)",31.4,12.6,44.0,YES -- Deploy now
+Worst case (Fog + Jam),36.8,10.1,46.9,YES -- Deploy now
+Festival day,45.5,5.1,50.7,YES -- Deploy now
+Night time slot,29.3,12.8,42.1,YES -- Deploy now
+Morning time slot,19.7,7.1,26.7,No -- baseline ok
+Metropolitan city,27.4,11.7,39.1,YES -- Deploy now
+Urban city,23.1,11.3,34.4,YES -- Deploy now

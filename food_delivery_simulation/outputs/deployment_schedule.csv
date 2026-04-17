@@ -1,0 +1,11 @@
+City,Time slot,Avg orders in data,Base mean time (min),Base std (min),Base SLA breach,Min agents needed,Resulting SLA breach,Safety buffer (min),Improvement
+Urban,Morning,1638,18.1,5.4,0.012,1,0.013,6.8,-0.001
+Urban,Lunch,934,23.7,8.5,0.211,2,0.013,7.7,0.198
+Urban,Evening,2207,23.8,8.4,0.212,2,0.013,7.6,0.199
+Urban,Night,3622,25.7,9.9,0.284,2,0.046,8.9,0.238
+Urban,Late Night,1192,20.5,6.8,0.076,1,0.08,8.7,-0.005
+Metropolitian,Morning,3869,20.3,5.4,0.026,1,0.037,7.0,-0.011
+Metropolitian,Lunch,3338,27.9,7.9,0.351,2,0.031,7.2,0.32
+Metropolitian,Evening,7774,27.6,8.3,0.36,2,0.034,7.5,0.327
+Metropolitian,Night,13999,30.0,9.7,0.448,2,0.1,8.8,0.349
+Metropolitian,Late Night,3492,23.3,7.3,0.14,2,0.004,6.6,0.136

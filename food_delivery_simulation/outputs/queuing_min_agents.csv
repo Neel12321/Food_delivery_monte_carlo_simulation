@@ -1,0 +1,9 @@
+Scenario,Segment key,Min agents needed,Resulting SLA breach,SLA target,Breach reduction
+Normal day (Sunny + Low),sunny_low,1,0.1358,0.15,0.0
+High traffic (Jam),jam_any,2,0.1336,0.15,0.4054
+Worst case (Fog + Jam),fog_jam,3,0.028,0.15,0.7761
+Festival,festival,3,0.0725,0.15,0.9275
+Night time slot,night,2,0.1069,0.15,0.3239
+Morning time slot,morning,1,0.0437,0.15,0.0
+Metropolitan city,metropolitan,2,0.0679,0.15,0.275
+Urban city,urban,2,0.041,0.15,0.1551

@@ -1,0 +1,9 @@
+Scenario,Min_agents_needed,Resulting_SLA_breach,SLA_target
+Normal day (Sunny+Low),1,0.1334,0.15
+"High traffic (Jam, any)",2,0.131,0.15
+Worst case (Fog+Jam),3,0.0258,0.15
+Festival,3,0.072,0.15
+Night time slot,2,0.1018,0.15
+Morning time slot,1,0.0488,0.15
+Metropolitan city,2,0.066,0.15
+Urban city,2,0.0408,0.15

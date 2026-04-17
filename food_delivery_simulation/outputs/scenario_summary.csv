@@ -1,0 +1,5 @@
+scenario,mean_time,std_time,median_time,pct95,sla_breach
+S1: Normal day,21.758,7.45,20.471,35.812,0.138
+S2: Peak hour (Fog+Jam),36.887,7.857,36.807,49.915,0.81
+S3: Festival night,45.496,4.05,44.99,52.842,1.0
+S4: Baseline (mixed),27.285,10.271,25.978,45.833,0.367
