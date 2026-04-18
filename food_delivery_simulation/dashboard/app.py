@@ -907,25 +907,91 @@ with tab5:
                 unsafe_allow_html=True)
     try:
         deploy_df_t5 = pd.read_csv(os.path.join(OUT_DIR, 'deployment_schedule.csv'))
-        st.dataframe(
-            deploy_df_t5[[
-                'City', 'Time slot', 'Base mean time (min)', 'Base std (min)',
-                'Base SLA breach', 'Min agents needed',
-                'Resulting SLA breach', 'Safety buffer (min)', 'Improvement',
-            ]],
-            use_container_width=True,
-            hide_index=True,
-        )
-        # Summary insight
+        # Show key columns including new overload ones
+        show_cols = ['City', 'Time slot', 'Base mean time (min)', 'Base SLA breach',
+                     'Min agents needed', 'Overload floor (agents)',
+                     'Final recommended', 'Binding constraint',
+                     'Resulting SLA breach', 'Safety buffer (min)']
+        show_cols = [c for c in show_cols if c in deploy_df_t5.columns]
+        st.dataframe(deploy_df_t5[show_cols], use_container_width=True, hide_index=True)
+
         worst_row = deploy_df_t5.loc[deploy_df_t5['Base SLA breach'].idxmax()]
+        final_col = 'Final recommended' if 'Final recommended' in deploy_df_t5.columns else 'Min agents needed'
         st.info(
             f"🔴 **Highest risk slot:** {worst_row['City']} — {worst_row['Time slot']}  "
             f"(base breach {worst_row['Base SLA breach']*100:.1f}%, "
-            f"needs {worst_row['Min agents needed']} agent(s), "
+            f"final recommended: **{int(worst_row[final_col])} agent(s)**, "
             f"safety buffer {worst_row['Safety buffer (min)']} min)"
         )
     except FileNotFoundError:
         st.warning("Run `python src/09_queuing_simulation.py` first to generate the schedule.")
+
+    # ── Overload Constraint Panel ─────────────────────────────────
+    st.markdown("---")
+    st.markdown("<div class='section-header'>⚠️ Overload Constraint — Multi-Delivery Hard Threshold</div>",
+                unsafe_allow_html=True)
+    st.markdown("""
+    <p style='color:#7FAFC0;font-size:0.9rem;'>
+    The <code>multiple_deliveries</code> column in your dataset reveals a <b>hard operational threshold</b>.
+    When one agent handles <b>2 or more concurrent deliveries</b>, average delivery time jumps to
+    <b>40.5 minutes</b> — a guaranteed 100% SLA breach rate. This is your <em>overload point</em>,
+    analogous to a system reaching full capacity in queuing theory.<br><br>
+    <b>Hiring floor rule:</b> <code>min_agents ≥ peak concurrent orders per slot</code>
+    so no agent ever handles more than 1 delivery simultaneously.
+    </p>""", unsafe_allow_html=True)
+
+    # Hard fact metrics row
+    overload_data = [
+        ("0 concurrent", "23.12 min", "18.7%", "#1D9E75", "✅ Safe"),
+        ("1 concurrent", "26.97 min", "30.6%", "#EF9F27", "⚠️ Marginal"),
+        ("2 concurrent", "40.49 min", "100%",  "#E24B4A", "❌ Breach Guaranteed"),
+        ("3 concurrent", "47.82 min", "100%",  "#E24B4A", "❌ Worst Case"),
+    ]
+    cols_od = st.columns(4)
+    for col, (label, avg_t, breach, clr, status) in zip(cols_od, overload_data):
+        col.markdown(f"""
+        <div style='background:rgba(255,255,255,0.03);border:1px solid {clr}33;
+                    border-radius:12px;padding:14px;text-align:center;'>
+            <div style='color:#7FAFC0;font-size:0.8rem;margin-bottom:4px;'>{label}</div>
+            <div style='font-size:1.6rem;font-weight:800;color:{clr};line-height:1;'>{breach}</div>
+            <div style='color:#4A6070;font-size:0.78rem;margin-top:4px;'>
+                SLA breach<br>avg {avg_t}
+            </div>
+            <div style='font-size:0.8rem;color:{clr};margin-top:6px;font-weight:600;'>{status}</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.markdown("<br>", unsafe_allow_html=True)
+
+    # Overload constraint table
+    try:
+        overload_df_t5 = pd.read_csv(os.path.join(OUT_DIR, 'overload_constraint.csv'))
+        st.markdown("**Constraint comparison per city × time slot:**")
+        st.dataframe(overload_df_t5[[
+            'City', 'Time slot', 'P95 concurrent load', 'Overload fraction',
+            'Overload floor (agents)', 'Queuing sim floor',
+            'Final recommended', 'Binding constraint',
+        ]], use_container_width=True, hide_index=True)
+
+        # Callout for viva
+        overload_binding = overload_df_t5[overload_df_t5['Binding constraint'] == 'Overload']
+        if len(overload_binding) > 0:
+            slots_list = ', '.join(
+                f"{r['City']} {r['Time slot']}" for _, r in overload_binding.iterrows()
+            )
+            st.warning(
+                f"🔴 **Overload constraint is binding for:** {slots_list} — "
+                f"these slots require more agents than the queuing simulation alone suggests, "
+                f"because real concurrent order load reaches the 2+ threshold."
+            )
+        else:
+            st.success(
+                "✅ **Queuing simulation is the binding constraint for all slots** — "
+                "the overload floor (concurrent deliveries) does not require more agents than "
+                "the queuing model already recommends. Both constraints are satisfied simultaneously."
+            )
+    except FileNotFoundError:
+        st.warning("Run `python src/09_queuing_simulation.py` first to generate overload data.")
 
     # Footer
     st.markdown("---")

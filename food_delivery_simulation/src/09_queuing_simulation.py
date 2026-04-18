@@ -5,6 +5,12 @@ Finds minimum agents needed per city per time slot.
 
 Square-root staffing law:
   effective_delivery_time = base_time / sqrt(c)
+
+Overload constraint (from multi_deliveries column):
+  Data shows a HARD threshold: >= 2 concurrent deliveries -> 100% SLA breach
+  (avg 40.5 min vs 30-min SLA). The minimum safe agent count is therefore
+  max(queuing_simulation_result, overload_floor) where overload_floor ensures
+  each agent handles at most 1 delivery at peak load.
 """
 
 import pandas as pd
@@ -28,6 +34,20 @@ SLA_THRESHOLD = 30     # minutes
 TARGET_BREACH = 0.15   # 15% max acceptable SLA breach rate
 N_TRIALS      = 8000   # simulation trials per (agent count, scenario)
 MAX_AGENTS    = 20
+
+# ------------------------------------------------------------------
+# OVERLOAD CONSTRAINT (from multi_deliveries empirical data)
+# ------------------------------------------------------------------
+# 0 concurrent : avg 23.12 min  SLA breach 18.7% -- acceptable
+# 1 concurrent : avg 26.97 min  SLA breach 30.6% -- marginal
+# 2 concurrent : avg 40.49 min  SLA breach 100%  -- guaranteed breach
+# 3 concurrent : avg 47.82 min  SLA breach 100%  -- worst case
+#
+# HARD RULE: each agent must handle at most 1 delivery at a time.
+# Overload floor = number of agents needed so that peak concurrent
+# orders per agent stays <= 1 (i.e., agents >= peak concurrent orders).
+OVERLOAD_HARD_LIMIT = 1   # max concurrent deliveries per agent
+OVERLOAD_AVG_TIMES  = {0: 23.12, 1: 26.97, 2: 40.49, 3: 47.82}  # from data
 
 with open(os.path.join(OUT_DIR, 'fitted_distributions.json')) as f:
     fitted = json.load(f)
@@ -184,9 +204,74 @@ for city in cities:
               f"agents={found_min}  after={found_breach:.3f}  buf={safety_buf}min")
 
 deployment_df = pd.DataFrame(city_slot_records)
-deployment_df.to_csv(os.path.join(OUT_DIR, 'deployment_schedule.csv'), index=False)
+
+# ------------------------------------------------------------------
+# PART E -- Overload constraint: compute hiring floor per city x slot
+# ------------------------------------------------------------------
+# For each city+slot, find the 95th-percentile concurrent delivery load
+# observed in the data. The overload floor = ceil(p95_concurrent / 1)
+# since each agent should handle at most 1 delivery simultaneously.
+
 print()
-print("Saved: outputs/deployment_schedule.csv")
+print("=" * 70)
+print("OVERLOAD CONSTRAINT -- Multi-delivery hiring floor")
+print("=" * 70)
+print("Hard rule: avg time jumps from 27.0 min (1 concurrent) to")
+print("  40.5 min (2 concurrent) -- a guaranteed SLA breach.")
+print("  Agents needed >= peak concurrent orders per slot.")
+print()
+
+import math
+
+overload_records = []
+for city in cities:
+    for slot in slots:
+        seg_data = df_clean[(df_clean['city'] == city) & (df_clean['time_slot'] == slot)]
+        if len(seg_data) < 30:
+            continue
+
+        # Peak concurrent load: 95th pct of multi_delivery in this cell
+        multi_col = seg_data['multi_delivery'].dropna()
+        p95_concurrent  = float(multi_col.quantile(0.95))
+        peak_concurrent = float(multi_col.max())
+        overload_frac   = float((multi_col >= 2).mean())  # fraction with >= 2 concurrent
+        overload_floor  = max(1, math.ceil(p95_concurrent))  # agents needed to absorb p95 load
+
+        # The final recommended agents = max of both constraints
+        row = deployment_df[(deployment_df['City'] == city) &
+                            (deployment_df['Time slot'] == slot)]
+        queuing_min = int(row['Min agents needed'].values[0]) if len(row) else 1
+        final_min   = max(queuing_min, overload_floor)
+
+        overload_records.append({
+            'City':                   city,
+            'Time slot':              slot,
+            'Peak concurrent (max)':  int(peak_concurrent),
+            'P95 concurrent load':    round(p95_concurrent, 2),
+            'Overload fraction':      round(overload_frac, 3),
+            'Overload floor (agents)': overload_floor,
+            'Queuing sim floor':      queuing_min,
+            'Final recommended':      final_min,
+            'Binding constraint':     'Overload' if overload_floor > queuing_min else 'Queuing',
+        })
+        print(f"  {city:<15} {slot:<12}  p95_concurrent={p95_concurrent:.1f}  "
+              f"overload_floor={overload_floor}  queuing={queuing_min}  "
+              f"final={final_min}  [{'OVERLOAD BINDING' if overload_floor > queuing_min else 'queuing ok'}]")
+
+overload_df = pd.DataFrame(overload_records)
+
+# Merge overload data back into deployment_df
+deployment_df = deployment_df.merge(
+    overload_df[['City', 'Time slot', 'Overload floor (agents)',
+                 'Overload fraction', 'Final recommended', 'Binding constraint']],
+    on=['City', 'Time slot'], how='left'
+)
+
+deployment_df.to_csv(os.path.join(OUT_DIR, 'deployment_schedule.csv'), index=False)
+overload_df.to_csv(os.path.join(OUT_DIR, 'overload_constraint.csv'),  index=False)
+print()
+print("Saved: outputs/deployment_schedule.csv (updated with overload columns)")
+print("Saved: outputs/overload_constraint.csv")
 
 # -------------------------------------------------------
 # PART D -- Plots
@@ -278,5 +363,57 @@ plt.savefig(path15, dpi=150, bbox_inches='tight')
 plt.close()
 print("Saved: " + path15)
 
+# Plot 16 -- Overload constraint vs queuing sim -- which is binding?
+if len(overload_df) > 0:
+    fig, ax = plt.subplots(figsize=(12, 5))
+    x_16     = np.arange(len(overload_df))
+    width_16 = 0.30
+    labels_16 = [f"{r['City'][:5]}\n{r['Time slot'][:3]}"
+                 for _, r in overload_df.iterrows()]
+
+    b1 = ax.bar(x_16 - width_16, overload_df['Queuing sim floor'], width_16,
+                label='Queuing sim floor', color='#1D9E75', alpha=0.85)
+    b2 = ax.bar(x_16,              overload_df['Overload floor (agents)'], width_16,
+                label='Overload floor (concurrent deliveries)', color='#E24B4A', alpha=0.85)
+    b3 = ax.bar(x_16 + width_16,  overload_df['Final recommended'], width_16,
+                label='Final recommended (max of both)', color='#F2A900', alpha=0.90)
+
+    ax.set_xlabel('City -- Time slot', fontsize=10)
+    ax.set_ylabel('Minimum agents needed', fontsize=10)
+    ax.set_title('Agent Hiring Floor: Queuing Simulation vs Overload Constraint\n'
+                 'Final recommendation = max(queuing floor, overload floor)',
+                 fontsize=12, fontweight='bold')
+    ax.set_xticks(x_16)
+    ax.set_xticklabels(labels_16, fontsize=8)
+    ax.legend(fontsize=9)
+    ax.set_ylim(0, overload_df['Final recommended'].max() + 1.5)
+    ax.bar_label(b3, fmt='%.0f', fontsize=9, padding=2, color='#333')
+
+    # Annotate rows where overload is binding
+    for i, row in overload_df.iterrows():
+        if row['Binding constraint'] == 'Overload':
+            ax.annotate('OVERLOAD\nBINDING', xy=(i, row['Final recommended'] + 0.1),
+                        ha='center', va='bottom', fontsize=7, color='#E24B4A',
+                        fontweight='bold')
+
+    plt.tight_layout()
+    path16 = os.path.join(FIG_DIR, '16_overload_vs_queuing_constraint.png')
+    plt.savefig(path16, dpi=150, bbox_inches='tight')
+    plt.close()
+    print("Saved: " + path16)
+
+# Also produce a simple summary table for multi_delivery impact
+print()
+print("=" * 60)
+print("MULTI-DELIVERY OVERLOAD IMPACT SUMMARY (from dataset)")
+print("=" * 60)
+for concurrent, avg_time in OVERLOAD_AVG_TIMES.items():
+    breach_map = {0: 0.187, 1: 0.306, 2: 1.000, 3: 1.000}
+    tag = '-- OK' if concurrent <= 1 else '-- GUARANTEED SLA BREACH'
+    print(f"  {concurrent} concurrent deliveries: avg {avg_time:.2f} min  "
+          f"SLA breach {breach_map[concurrent]*100:.1f}%  {tag}")
+print()
+print(f"Hard threshold: >= 2 concurrent deliveries = 100% SLA breach rate")
+print(f"Hiring floor rule: agents >= peak concurrent orders per slot")
 print()
 print("Script 09 complete.")

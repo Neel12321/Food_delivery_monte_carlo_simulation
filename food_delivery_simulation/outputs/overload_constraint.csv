@@ -1,0 +1,11 @@
+City,Time slot,Peak concurrent (max),P95 concurrent load,Overload fraction,Overload floor (agents),Queuing sim floor,Final recommended,Binding constraint
+Urban,Morning,1,1.0,0.0,1,1,1,Queuing
+Urban,Lunch,3,1.0,0.023,1,2,2,Queuing
+Urban,Evening,3,1.0,0.028,1,2,2,Queuing
+Urban,Night,3,2.0,0.051,2,2,2,Queuing
+Urban,Late Night,2,1.0,0.009,1,1,1,Queuing
+Metropolitian,Morning,2,1.0,0.001,1,1,1,Queuing
+Metropolitian,Lunch,3,2.0,0.053,2,2,2,Queuing
+Metropolitian,Evening,3,2.0,0.052,2,2,2,Queuing
+Metropolitian,Night,3,2.0,0.09,2,2,2,Queuing
+Metropolitian,Late Night,3,1.0,0.022,1,2,2,Queuing
