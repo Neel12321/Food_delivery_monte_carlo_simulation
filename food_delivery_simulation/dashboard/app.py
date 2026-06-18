@@ -36,85 +36,171 @@ st.set_page_config(
 # ─────────────────────────────────────────────────────────────────────────────
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
-.stApp {
-    background: linear-gradient(135deg, #0D1B2A 0%, #1B2838 50%, #0D1B2A 100%);
-    color: #E8EDF2;
+html, body, [class*="css"] {
+    font-family: 'Inter', 'Space Grotesk', sans-serif;
 }
+
+/* ── Background ── */
+.stApp {
+    background: radial-gradient(ellipse at 20% 50%, rgba(16,42,72,0.95) 0%, #080E18 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(20,80,60,0.3) 0%, transparent 50%);
+    color: #E2EAF4;
+    min-height: 100vh;
+}
+
+/* ── Sidebar ── */
 section[data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #111D2B 0%, #162030 100%);
-    border-right: 1px solid rgba(29,158,117,0.25);
+    background: linear-gradient(180deg, #0A1628 0%, #0D1F38 100%);
+    border-right: 1px solid rgba(29,200,140,0.15);
+    box-shadow: 4px 0 30px rgba(0,0,0,0.5);
 }
 section[data-testid="stSidebar"] .stMarkdown,
-section[data-testid="stSidebar"] label { color: #B8C8D8 !important; }
+section[data-testid="stSidebar"] label { color: #8FAFC8 !important; }
+section[data-testid="stSidebar"] h2 {
+    color: #1DC88A !important;
+    font-size: 1.05rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
 
+/* ── Metric cards — glassmorphism ── */
 div[data-testid="metric-container"] {
-    background: rgba(29,158,117,0.10);
-    border: 1px solid rgba(29,158,117,0.30);
-    border-radius: 12px;
-    padding: 16px 20px;
-    backdrop-filter: blur(10px);
-    transition: all 0.25s ease;
+    background: linear-gradient(135deg, rgba(29,200,138,0.08) 0%, rgba(0,150,255,0.04) 100%);
+    border: 1px solid rgba(29,200,138,0.22);
+    border-radius: 16px;
+    padding: 18px 22px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.05);
 }
 div[data-testid="metric-container"]:hover {
-    border-color: rgba(29,158,117,0.65);
-    box-shadow: 0 4px 20px rgba(29,158,117,0.15);
+    border-color: rgba(29,200,138,0.55);
+    box-shadow: 0 8px 32px rgba(29,200,138,0.18), inset 0 1px 0 rgba(255,255,255,0.08);
+    transform: translateY(-2px);
 }
 div[data-testid="metric-container"] label {
-    color: #7FAFC0 !important;
-    font-size: 0.78rem !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.05em;
+    color: #6A9AB8 !important;
+    font-size: 0.73rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
 }
 div[data-testid="metric-container"] div[data-testid="stMetricValue"] {
-    color: #1D9E75 !important;
-    font-size: 2rem !important;
-    font-weight: 700 !important;
+    color: #1DC88A !important;
+    font-size: 2.1rem !important;
+    font-weight: 800 !important;
+    line-height: 1.1;
 }
+div[data-testid="stMetricDelta"] {
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+}
+
+/* ── Tabs ── */
 .stTabs [data-baseweb="tab-list"] {
-    gap: 6px;
-    background: rgba(255,255,255,0.03);
-    border-radius: 12px;
-    padding: 4px;
+    gap: 4px;
+    background: rgba(255,255,255,0.025);
+    border-radius: 14px;
+    padding: 5px;
+    border: 1px solid rgba(255,255,255,0.06);
 }
 .stTabs [data-baseweb="tab"] {
-    border-radius: 8px;
-    color: #7FAFC0;
+    border-radius: 10px;
+    color: #6A9AB8;
     font-weight: 500;
-    padding: 8px 18px;
-    transition: all 0.2s ease;
+    font-size: 0.88rem;
+    padding: 9px 20px;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    letter-spacing: 0.01em;
+}
+.stTabs [data-baseweb="tab"]:hover {
+    color: #A8D8C0;
+    background: rgba(29,200,138,0.07);
 }
 .stTabs [aria-selected="true"] {
-    background: linear-gradient(135deg, #1D9E75, #15755A) !important;
-    color: white !important;
-    font-weight: 600;
-    box-shadow: 0 4px 12px rgba(29,158,117,0.35);
+    background: linear-gradient(135deg, #1DC88A 0%, #0F8A60 100%) !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    box-shadow: 0 4px 16px rgba(29,200,138,0.40), 0 1px 0 rgba(255,255,255,0.15) inset;
 }
+
+/* ── Primary button ── */
 .stButton > button {
-    background: linear-gradient(135deg, #1D9E75, #15755A) !important;
-    color: white !important;
+    background: linear-gradient(135deg, #1DC88A 0%, #0E9060 100%) !important;
+    color: #ffffff !important;
     border: none !important;
-    border-radius: 10px !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.03em;
-    box-shadow: 0 4px 12px rgba(29,158,117,0.35);
-    transition: all 0.2s ease;
+    border-radius: 12px !important;
+    font-weight: 700 !important;
+    font-size: 0.93rem !important;
+    letter-spacing: 0.04em;
+    padding: 12px 24px !important;
+    box-shadow: 0 4px 18px rgba(29,200,138,0.38), 0 1px 0 rgba(255,255,255,0.12) inset;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 .stButton > button:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 20px rgba(29,158,117,0.50);
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 28px rgba(29,200,138,0.55), 0 1px 0 rgba(255,255,255,0.18) inset !important;
 }
+.stButton > button:active {
+    transform: translateY(0px) !important;
+}
+
+/* ── Section headers ── */
 .section-header {
-    font-size: 1.3rem;
-    font-weight: 700;
-    color: #1D9E75;
-    border-left: 4px solid #1D9E75;
-    padding-left: 12px;
-    margin-bottom: 18px;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #1DC88A;
+    border-left: 4px solid #1DC88A;
+    padding: 2px 0 2px 14px;
+    margin-bottom: 20px;
+    letter-spacing: -0.01em;
+    text-shadow: 0 0 20px rgba(29,200,138,0.3);
 }
+
+/* ── Divider ── */
+hr {
+    border: none !important;
+    border-top: 1px solid rgba(29,200,138,0.12) !important;
+    margin: 20px 0 !important;
+}
+
+/* ── Selectbox & sliders ── */
+div[data-baseweb="select"] > div {
+    background: rgba(255,255,255,0.04) !important;
+    border-color: rgba(29,200,138,0.25) !important;
+    border-radius: 10px !important;
+    color: #E2EAF4 !important;
+}
+div[data-baseweb="select"] > div:hover {
+    border-color: rgba(29,200,138,0.55) !important;
+}
+
+/* ── Dataframe ── */
+.stDataFrame {
+    border: 1px solid rgba(29,200,138,0.15) !important;
+    border-radius: 12px !important;
+    overflow: hidden;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); border-radius: 3px; }
+::-webkit-scrollbar-thumb { background: rgba(29,200,138,0.35); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(29,200,138,0.6); }
+
+/* ── Info / warning / success boxes ── */
+div[data-testid="stAlert"] {
+    border-radius: 12px !important;
+    border-left-width: 4px !important;
+}
+
+/* ── Spinner text ── */
+div[data-testid="stSpinner"] p { color: #1DC88A !important; }
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -223,26 +309,56 @@ def sla_breach_with_agents(segment_key, n_agents, fitted, n_trials=3000):
 # ─────────────────────────────────────────────────────────────────────────────
 # HEADER
 # ─────────────────────────────────────────────────────────────────────────────
-ch1, ch2 = st.columns([1, 12])
-with ch1:
-    st.markdown("<div style='font-size:3.2rem;margin-top:8px;'>🛵</div>", unsafe_allow_html=True)
-with ch2:
-    st.markdown("""
-    <h1 style='margin:0;color:#1D9E75;font-weight:800;font-size:2.2rem;letter-spacing:-0.01em;'>
-        Food Delivery Monte Carlo Simulator
-    </h1>
-    <p style='margin:2px 0 0;color:#7FAFC0;font-size:0.95rem;'>
-        Capstone Project — Simulation &amp; Optimisation of Delivery Operations
-        &nbsp;|&nbsp; 43,592 real orders &nbsp;|&nbsp; 10,000 MC trials
-    </p>
-    """, unsafe_allow_html=True)
-
-st.markdown("<hr style='border-color:rgba(29,158,117,0.2);margin:14px 0 4px;'>",
-            unsafe_allow_html=True)
+# ─────────────────────────────────────────────────────────────────────────────
+# HEADER — Premium Hero Banner
+# ─────────────────────────────────────────────────────────────────────────────
+st.markdown("""
+<div style='
+    background: linear-gradient(135deg, rgba(29,200,138,0.08) 0%, rgba(0,120,200,0.06) 50%, rgba(29,200,138,0.04) 100%);
+    border: 1px solid rgba(29,200,138,0.18);
+    border-radius: 20px;
+    padding: 28px 36px 24px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06);
+'>
+    <!-- Decorative glow orb -->
+    <div style='
+        position: absolute; top: -40px; right: -40px;
+        width: 200px; height: 200px;
+        background: radial-gradient(circle, rgba(29,200,138,0.12) 0%, transparent 70%);
+        border-radius: 50%; pointer-events: none;
+    '></div>
+    <div style='display: flex; align-items: center; gap: 20px;'>
+        <div style='font-size: 3.6rem; line-height: 1; filter: drop-shadow(0 0 16px rgba(29,200,138,0.5));'>🛵</div>
+        <div>
+            <div style='
+                font-family: "Space Grotesk", "Inter", sans-serif;
+                font-size: 2.4rem; font-weight: 900; line-height: 1.1;
+                background: linear-gradient(135deg, #1DC88A 0%, #4AF0B8 40%, #00C8FF 100%);
+                -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+                background-clip: text; letter-spacing: -0.02em;
+            '>Food Delivery Monte Carlo Simulator</div>
+            <div style='color: #6A9AB8; font-size: 0.92rem; margin-top: 6px; font-weight: 400;'>
+                Capstone Project &nbsp;·&nbsp; Stochastic Simulation &nbsp;·&nbsp; Queuing Theory &nbsp;·&nbsp; Supply Chain Optimisation
+            </div>
+            <div style='display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap;'>
+                <span style='background: rgba(29,200,138,0.12); border: 1px solid rgba(29,200,138,0.3); color: #1DC88A; padding: 3px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.03em;'>43,592 REAL ORDERS</span>
+                <span style='background: rgba(0,150,255,0.10); border: 1px solid rgba(0,150,255,0.25); color: #4AB8F0; padding: 3px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.03em;'>10,000 MC TRIALS</span>
+                <span style='background: rgba(242,169,0,0.10); border: 1px solid rgba(242,169,0,0.25); color: #F2C94C; padding: 3px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.03em;'>M/G/C QUEUING MODEL</span>
+                <span style='background: rgba(142,68,173,0.10); border: 1px solid rgba(142,68,173,0.25); color: #C39BD3; padding: 3px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.03em;'>KS-TEST DISTRIBUTION FIT</span>
+            </div>
+        </div>
+    </div>
+</div>
+""", unsafe_allow_html=True)
 
 if not data_ok:
     st.error(f"⚠ Data files not found. Please run `python run_all.py` first.\n\n{missing_msg}")
     st.stop()
+
+
 
 # ─────────────────────────────────────────────────────────────────────────────
 # SIDEBAR
@@ -276,7 +392,14 @@ with st.sidebar:
 # ─────────────────────────────────────────────────────────────────────────────
 # GLOBAL KPI
 # ─────────────────────────────────────────────────────────────────────────────
-st.markdown("### 📊 Dataset-wide Key Metrics")
+st.markdown("""
+<div style='display:flex; align-items:center; gap:12px; margin-bottom:16px;'>
+    <div style='width:3px; height:22px; background:linear-gradient(180deg,#1DC88A,#00C8FF); border-radius:2px;'></div>
+    <span style='font-size:1.05rem; font-weight:700; color:#A8D8C0; letter-spacing:0.04em; text-transform:uppercase; font-family:"Space Grotesk",sans-serif;'>
+        Dataset-Wide Key Metrics
+    </span>
+</div>
+""", unsafe_allow_html=True)
 k1, k2, k3, k4, k5 = st.columns(5)
 k1.metric("📦 Total Orders",    "43,592")
 k2.metric("⏱ Avg Delivery",    "26.5 min")
@@ -697,13 +820,21 @@ with tab4:
             </div>
             """, unsafe_allow_html=True)
 
-    # Footer
-    st.markdown("---")
     st.markdown("""
-    <div style='text-align:center;color:#2D4050;font-size:0.82rem;padding:10px 0 4px;'>
-        🛵 Food Delivery Monte Carlo Simulator &nbsp;·&nbsp;
-        Capstone Project &nbsp;·&nbsp;
-        Monte Carlo · KS-test Distribution Fitting · Queuing Theory Optimisation
+    <div style='
+        margin-top: 32px;
+        background: linear-gradient(135deg, rgba(29,200,138,0.06) 0%, rgba(0,150,255,0.04) 100%);
+        border: 1px solid rgba(29,200,138,0.12);
+        border-radius: 16px;
+        padding: 18px 28px;
+        text-align: center;
+        color: #3A5060;
+        font-size: 0.82rem;
+        letter-spacing: 0.02em;
+    '>
+        🛵 &nbsp; <span style='color:#2A7050;font-weight:600;'>Food Delivery Monte Carlo Simulator</span>
+        &nbsp;·&nbsp; Capstone Project &nbsp;·&nbsp;
+        Monte Carlo &nbsp;·&nbsp; KS-test Distribution Fitting &nbsp;·&nbsp; M/G/c Queuing Theory &nbsp;·&nbsp; Safety Buffer Analysis
     </div>
     """, unsafe_allow_html=True)
 
